@@ -4,6 +4,7 @@ import aqario.fowlplay.common.entity.bird.FlyingBirdEntity;
 import aqario.fowlplay.common.util.BirdUtils;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -19,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class FlightNavigation extends GroundPathNavigation implements ExtendedNavigator {
     private static final int NODE_DISTANCE = 2;
-    private static final float NODE_REACH_RADIUS = 1.5f;
+    public static final float NODE_REACH_RADIUS = 1.5f;
     private final FlyingBirdEntity bird;
 
     public FlightNavigation(FlyingBirdEntity bird, Level world) {
@@ -96,6 +97,12 @@ public class FlightNavigation extends GroundPathNavigation implements ExtendedNa
     @Nullable
     @Override
     public Path createPath(BlockPos target, int distance) {
+        if(this.level.getChunkSource().getChunkNow(
+            SectionPos.blockToSectionCoord(target.getX()),
+            SectionPos.blockToSectionCoord(target.getZ())
+        ) == null) {
+            return null;
+        }
         return this.createPath(
             ImmutableSet.of(target),
             8,
@@ -174,6 +181,7 @@ public class FlightNavigation extends GroundPathNavigation implements ExtendedNa
         final Vec3 nextNodePos = this.getEntityPosAtNode(this.getPath().getNextNodeIndex());
 
         if(this.path.getNextNodeIndex() + 1 >= this.path.getNodeCount()
+            && this.getTargetPos() != null
             && BirdUtils.shouldLandAtDestination(this.bird, this.getTargetPos())
         ) {
             return this.getTempMobPos().closerThan(nextNodePos, 0.5);

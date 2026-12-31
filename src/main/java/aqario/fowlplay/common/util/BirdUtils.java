@@ -52,6 +52,10 @@ public final class BirdUtils {
         if(!path.canReach()) {
             return true;
         }
+        return isOutsideWalkRange(bird, target);
+    }
+
+    public static boolean isOutsideWalkRange(FlyingBirdEntity bird, Vec3 target) {
         Vec3 pos = bird.position();
         double dx = target.x - pos.x;
         double dy = target.y - pos.y;
